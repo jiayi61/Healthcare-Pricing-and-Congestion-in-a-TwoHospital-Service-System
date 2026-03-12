@@ -1,0 +1,274 @@
+
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{natbib}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{array}
+
+\title{Pricing, Congestion, and Patient Routing in a Two-Hospital Service System}
+\author{Jiayi Liu}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Healthcare systems often involve multiple providers competing for patients while operating under capacity constraints. Patients choose providers based on treatment quality, financial cost, and expected waiting time, so pricing and congestion jointly shape demand allocation across hospitals.
+
+This paper develops a stochastic simulation model of a two-hospital healthcare service system using a continuous-time Markov chain framework. Patients arrive according to a Poisson process and select hospitals through a utility-based routing model incorporating price, service quality, and waiting time. We study how price differences and demand levels affect patient routing, waiting times, hospital utilization, provider revenue, and average patient utility.
+
+We further introduce heterogeneous patient types with different waiting-time sensitivities and evaluate congestion-responsive pricing policies. Simulation results show that small price differences can produce large shifts in patient routing, and that congestion-responsive pricing can modestly reduce congestion while potentially introducing differences in access outcomes across patient groups. These findings highlight an efficiency--equity tradeoff in decentralized healthcare pricing systems.
+\end{abstract}
+
+\section{Introduction}
+
+Healthcare service systems frequently operate under substantial capacity constraints while patients retain some freedom to choose among providers. These choices are influenced by several factors, including perceived treatment quality, financial cost, and expected waiting time. Because waiting times depend on congestion, patient choices and system congestion interact dynamically.
+
+This interaction matters for both efficiency and equity. If patients are highly responsive to price differences, a relatively small pricing change may cause one provider to become congested while another remains underutilized. At the same time, patients may differ in how much they dislike waiting, so the same pricing rule may affect different groups in different ways.
+
+The central question of this paper is: \emph{how do price differences and congestion feedback jointly shape patient routing, system efficiency, and access outcomes in a decentralized healthcare service system?}
+
+This paper makes four main contributions. First, it develops a stochastic simulation framework that integrates queueing dynamics with utility-based patient routing. Second, it analyzes how hospital price differences interact with congestion to shape demand allocation and utilization. Third, it introduces heterogeneous patient classes to examine how congestion-responsive pricing may affect access outcomes differently across groups. Fourth, it evaluates the resulting efficiency--equity tradeoff using average patient utility and class-specific access metrics.
+
+\section{Related Literature}
+
+This paper is related to four strands of literature.
+
+First, queueing theory provides the foundational framework for modeling congestion in service systems. Classical treatments of stochastic service systems can be found in \citet{gross2008queueing}. In healthcare settings, queueing models are widely used to study patient flow, waiting times, and capacity planning.
+
+Second, patient choice is often modeled using discrete choice frameworks. The multinomial logit model introduced by \citet{mcfadden1974logit} provides a tractable way to model probabilistic decisions based on observable attributes such as cost and quality.
+
+Third, a large operations research literature studies strategic behavior in congested service systems. Early work by \citet{naor1969regulation} analyzed tolling and pricing in congested queues, while \citet{luski1976queueing} and \citet{hassin2003queue} developed queueing-game models in which customers respond strategically to waiting conditions. Related work on service systems with strategic customers highlights how waiting times affect demand allocation and equilibrium behavior \citep{besbes2009queueing}.
+
+Fourth, healthcare operations research has examined patient flow and capacity management. For example, \citet{gupta2008patient} review operations research approaches to modeling hospital patient flow, while \citet{gaynor2011competition} survey competition and patient choice in healthcare markets. Our model combines these ideas in a stylized two-hospital setting that links pricing, congestion, and patient heterogeneity within a single simulation framework.
+
+\section{Model}
+
+\subsection{System Structure}
+
+We consider a system with two hospitals indexed by $k \in \{1,2\}$. Patients arrive according to a Poisson process with rate
+\[
+\lambda.
+\]
+
+Hospital $k$ has service rate $\mu_k$ and finite capacity $K_k$. The state of the system at time $t$ is denoted by
+\[
+(i,j),
+\]
+where $i$ and $j$ represent the numbers of patients currently in hospitals 1 and 2, respectively.
+
+Service times are exponentially distributed with rate $\mu_k$. Because arrivals follow a Poisson process and service times are exponentially distributed, the system can be represented as a continuous-time Markov chain over the joint occupancy state space.
+
+\subsection{Patient Utility}
+
+Patients evaluate hospitals using the utility function
+\[
+U_k = q_k - p_k - \beta W_k,
+\]
+where:
+\begin{itemize}
+    \item $q_k$ denotes hospital quality,
+    \item $p_k$ denotes the price charged by hospital $k$,
+    \item $W_k$ denotes expected waiting time,
+    \item $\beta$ measures waiting-time sensitivity.
+\end{itemize}
+
+Expected waiting time is approximated by
+\[
+W_k = \frac{n_k}{\mu_k},
+\]
+where $n_k$ is the current occupancy of hospital $k$. This approximation is intentionally stylized: it is designed to capture the direction and relative magnitude of congestion effects rather than to estimate exact clinical waiting times.
+
+\subsection{Routing Behavior}
+
+Patients choose hospitals according to a logit choice model:
+\[
+P(k) = \frac{\exp(U_k)}{\exp(U_1)+\exp(U_2)}.
+\]
+
+This specification captures the idea that hospitals with higher utility are more likely to be chosen, while still allowing probabilistic choice behavior. If a patient’s preferred hospital is full, the patient may be rerouted to the other hospital if capacity is available.
+
+\subsection{Interpretation}
+
+The model is best interpreted as a stylized decentralized healthcare market. Prices influence demand directly, while congestion affects demand indirectly through waiting-time disutility. Because patient routing affects congestion and congestion feeds back into future routing, pricing and demand allocation are jointly determined.
+
+\section{Simulation Framework}
+
+The system evolves as a continuous-time Markov chain with three possible event types:
+\begin{enumerate}
+    \item patient arrival,
+    \item service completion at hospital 1,
+    \item service completion at hospital 2.
+\end{enumerate}
+
+At each step, the simulation samples the next event time from an exponential distribution determined by the total event rate. The system state is then updated according to the realized event. Patient-level outcomes and system-level statistics are recorded throughout the run.
+
+Each simulation experiment uses a horizon of $T=2000$ time units. The simulation horizon is chosen to ensure that the system reaches a stable long-run regime before performance metrics are summarized. To reduce stochastic noise, each experiment is repeated 40 independent times, and reported statistics are sample averages across replications.
+
+We record several performance metrics:
+\begin{itemize}
+    \item average waiting time,
+    \item average occupancy,
+    \item hospital utilization,
+    \item admission rates,
+    \item provider revenue,
+    \item average patient utility.
+\end{itemize}
+
+These outputs allow us to evaluate both efficiency and access outcomes under different pricing regimes.
+
+\section{Baseline Parameterization}
+
+Table \ref{tab:params} summarizes the baseline parameter configuration used in the simulation experiments.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{>{\raggedright}p{2cm} >{\raggedright}p{7cm} c}
+\toprule
+Parameter & Description & Value \\
+\midrule
+$\lambda$ & patient arrival rate & 10 \\
+$\mu_1$ & service rate, hospital 1 & 6 \\
+$\mu_2$ & service rate, hospital 2 & 5 \\
+$K_1$ & capacity, hospital 1 & 30 \\
+$K_2$ & capacity, hospital 2 & 25 \\
+$q_1$ & hospital 1 quality parameter & 10 \\
+$q_2$ & hospital 2 quality parameter & 9 \\
+$p_1$ & hospital 1 baseline price & 110 \\
+$p_2$ & hospital 2 baseline price & 100 \\
+$\beta$ & baseline waiting sensitivity & 3 \\
+\bottomrule
+\end{tabular}
+\caption{Baseline simulation parameters.}
+\label{tab:params}
+\end{table}
+
+These values are chosen as stylized baseline parameters that generate meaningful congestion dynamics while keeping the system in a stable operating regime. They are not intended as direct empirical estimates of any particular hospital system.
+
+\section{Simulation Results}
+
+\subsection{Pricing and Patient Routing}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.60\textwidth]{figures/price_vs_share.png}
+\caption{Effect of hospital price differences on the admission share of hospital 1.}
+\label{fig:price_share}
+\end{figure}
+
+Figure \ref{fig:price_share} illustrates how patient routing responds to differences in hospital prices. When the two hospitals are similarly priced, patient demand is highly sensitive to even small price changes. As the price gap widens, routing rapidly shifts toward the lower-price provider.
+
+This pattern reflects the nonlinear structure of the logit demand model. Near the indifference region, both hospitals are close substitutes, so small price differences have large effects on market share. Outside that region, one hospital becomes strongly preferred and routing probabilities approach their extremes. In other words, routing elasticity is highest when the two hospitals offer similar utility levels.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.60\textwidth]{figures/routing_phase_diagram.png}
+\caption{Routing phase diagram illustrating the transition from hospital 1 dominance to hospital 2 dominance as the price difference changes.}
+\label{fig:phase}
+\end{figure}
+
+Figure \ref{fig:phase} provides a schematic interpretation of the routing results. The steep transition near the indifference region emphasizes that the system can move quickly from one hospital dominating demand to the other dominating demand as relative pricing changes.
+
+\subsection{Demand and Congestion}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.60\textwidth]{figures/arrival_vs_occupancy.png}
+\caption{Average total occupancy as a function of arrival rate.}
+\label{fig:arrival_occ}
+\end{figure}
+
+Figure \ref{fig:arrival_occ} shows how system congestion changes as the arrival rate increases. As expected, higher demand leads to greater average occupancy. This is consistent with standard queueing intuition: when patients arrive more quickly relative to service capacity, the system spends more time in congested states.
+
+The figure also identifies the region in which waiting time becomes a major part of patient utility. In low-demand regimes, routing is primarily shaped by price and quality. As congestion rises, waiting-time penalties become increasingly influential in demand allocation.
+
+\subsection{Pricing Landscape}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.60\textwidth]{figures/pricing_heatmap.png}
+\caption{Hospital 1 admission share across combinations of hospital prices.}
+\label{fig:heatmap}
+\end{figure}
+
+Figure \ref{fig:heatmap} shows the pricing landscape of the model. Each point corresponds to a pair of hospital prices, and the color indicates the admission share captured by hospital 1.
+
+The diagonal transition region marks the combinations for which the two hospitals are approximately balanced in attractiveness. On one side of that boundary, hospital 1 captures most demand; on the other side, hospital 2 does. This figure summarizes how relative pricing positions determine demand allocation in the model.
+
+\FloatBarrier
+
+\section{Congestion Pricing, Heterogeneity, and Access}
+
+To study access outcomes more explicitly, we extend the model to include two patient classes with different waiting sensitivities.
+\begin{itemize}
+    \item Class A has lower waiting sensitivity.
+    \item Class B has higher waiting sensitivity.
+\end{itemize}
+
+This distinction is intended to capture the idea that patients may differ in urgency, tolerance for delay, or the cost of time. For example, patients with more urgent needs may be more sensitive to waiting time than patients seeking routine care.
+
+\subsection{Policy Comparison}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.60\textwidth]{figures/policy_comparison.png}
+\caption{Comparison of static pricing and congestion-responsive pricing.}
+\label{fig:policy}
+\end{figure}
+
+Figure \ref{fig:policy} compares static pricing with congestion-responsive pricing. In the congestion-responsive regime, effective prices rise with congestion, which discourages some patients from choosing already crowded hospitals.
+
+The policy comparison suggests that congestion-responsive pricing can modestly reduce average waiting time and occupancy by redistributing demand. This improves operational efficiency in the sense of reducing queue pressure and balancing load across providers.
+
+\subsection{Fairness Comparison}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.60\textwidth]{figures/fairness_comparison.png}
+\caption{Differences in waiting and admission outcomes across patient classes under different pricing policies.}
+\label{fig:fairness}
+\end{figure}
+
+Figure \ref{fig:fairness} compares fairness-related outcomes across the two patient classes. The figure focuses on class-specific waiting times and admission-rate differences under static and congestion-responsive pricing.
+
+These results illustrate an important tradeoff. A pricing policy that improves aggregate congestion outcomes may still generate unequal access outcomes if patient classes respond differently to waiting time. In other words, a policy can improve efficiency while simultaneously changing the distribution of access across groups.
+
+\FloatBarrier
+
+\section{Welfare and Efficiency--Equity Tradeoff}
+
+To evaluate overall system performance, we compute average patient utility across admitted patients. This measure captures both monetary cost and waiting-time cost, and therefore serves as a simple proxy for patient-side welfare.
+
+Simulation results suggest that congestion-responsive pricing can slightly improve average patient utility by shifting demand away from highly congested providers. This indicates that moderate congestion pricing may improve overall system efficiency.
+
+However, aggregate improvements in utility do not imply uniform benefits across all patients. Because different patient classes respond differently to congestion and price, class-level waiting and admission outcomes remain essential for interpretation. The model therefore highlights an efficiency--equity tradeoff: a pricing rule that improves average welfare may still alter access conditions across groups in uneven ways.
+
+\section{Policy Implications}
+
+The results yield several policy-relevant insights.
+
+First, small pricing differences can induce disproportionately large shifts in patient routing, especially when hospitals are otherwise similar in attractiveness. This suggests that even modest pricing decisions can materially affect congestion patterns.
+
+Second, higher demand predictably increases congestion, reinforcing the importance of capacity planning and demand management in healthcare systems.
+
+Third, congestion-responsive pricing may improve efficiency by reducing waiting time and balancing occupancy, but it may also alter access outcomes across patient groups. Policymakers and administrators should therefore consider both efficiency and equity when designing pricing mechanisms in healthcare systems.
+
+\section{Conclusion}
+
+This paper develops a stochastic simulation model of a two-hospital healthcare service system with endogenous patient routing. By combining queueing dynamics with utility-based choice behavior, the model provides a tractable framework for studying how pricing and congestion jointly shape demand allocation.
+
+The main findings are that small price differences can generate large shifts in patient routing, higher demand increases congestion in predictable ways, and congestion-responsive pricing can modestly improve efficiency while potentially changing access outcomes across heterogeneous patient groups.
+
+Overall, the results illustrate how pricing decisions interact with congestion dynamics to shape both efficiency and access in decentralized healthcare systems. Future work could extend the model to larger hospital networks, incorporate insurance or referral constraints, or calibrate the framework using empirical healthcare data.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

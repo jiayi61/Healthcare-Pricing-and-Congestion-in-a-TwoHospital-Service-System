@@ -1,0 +1,23 @@
+{
+  "lam": 10.0,
+  "mu1": 6.0,
+  "mu2": 5.0,
+  "K1": 30,
+  "K2": 25,
+  "q1": 10.0,
+  "q2": 9.0,
+  "p1": 110.0,
+  "p2": 100.0,
+  "beta": 3.0,
+  "T": 2000.0,
+  "seed": 20260311,
+  "routing": "logit",
+  "reroute_if_full": true,
+  "use_congestion_pricing": false,
+  "alpha1": 0.0,
+  "alpha2": 0.0,
+  "use_patient_classes": true,
+  "classA_share": 0.5,
+  "classA_beta": 1.5,
+  "classB_beta": 6.0
+}

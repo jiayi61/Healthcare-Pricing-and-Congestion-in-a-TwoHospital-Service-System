@@ -1,0 +1,3 @@
+policy,classA_avg_wait,classB_avg_wait,class_wait_gap,classA_admission_rate,classB_admission_rate,class_admission_gap
+static_pricing,0.043564769640160095,0.04361510419750326,5.033455734316013e-05,1.0,1.0,0.0
+congestion_pricing,0.046894387247414265,0.04452366975752422,-0.0023707174898900465,1.0,1.0,0.0
